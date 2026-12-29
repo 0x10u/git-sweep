@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Cleans up merged branches and optionally deletes worktrees
+# CONFIG EXAMPLE:
+# PROTECTED_BRANCHES=(branch1;branch2;branch3)
+# PROTECTED_WORKTREES=(worktree1;worktree2)
+# ###############################################################
+
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+CONFIG_FILE="$XDG_CONFIG_HOME/git-sweep/config"
+
+while IFS= read -r line; do
+    eval "$line"
+done < "$CONFIG_FILE"
+
+
+if [[ -d .git ]]; then
+    if [[ ${#PROTECTED_WORKTREES[@]} -gt 0 ]]; then
+        echo "Cleaning up worktrees..."
+        for worktree in $(git worktree list | grep -v "(bare)$" | tail -n+2 | awk '{print $1}'); do
+            if [[ ! " ${PROTECTED_WORKTREES[@]} " =~ " ${worktree} " ]]; then
+                git worktree remove "$worktree"
+            fi
+        done
+    fi
+
+    echo "Cleaning up merged branches..."
+    git branch --merged | sed 's/^[+ ]*//' | grep -vE "^\*|\b$(IFS="|"; echo "${PROTECTED_BRANCHES[*]}")" | xargs -n 1 git branch -D
+
+else
+    echo "Error: Not a git repository."
+    return 1
+fi
+
+return 0
+
+
+
+
