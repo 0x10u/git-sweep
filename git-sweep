@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cleans up merged branches and optionally deletes worktrees
 # CONFIG EXAMPLE:
-# MERGE_BASE
+# MERGE_BASE=branch0
 # PROTECTED_BRANCHES=(branch1;branch2;branch3)
 # PROTECTED_WORKTREES=(worktree1;worktree2)
 # ###############################################################
