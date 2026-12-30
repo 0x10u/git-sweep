@@ -17,7 +17,7 @@ done < "$CONFIG_FILE"
 if [[ -d .git ]]; then
     if [[ ${#PROTECTED_WORKTREES[@]} -gt 0 ]]; then
         echo "Cleaning up worktrees..."
-        for worktree in $(git worktree list | grep -v "(bare)$" | tail -n+2 | awk '{print $1}'); do
+        for worktree in $(git worktree list | tail -n+2 | awk '{print $1}'); do
             if [[ ! " ${PROTECTED_WORKTREES[@]} " =~ " ${worktree} " ]]; then
                 git worktree remove "$worktree"
             fi
